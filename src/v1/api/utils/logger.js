@@ -41,25 +41,30 @@ const transports = [
 
 // File transports (only in production)
 if (process.env.NODE_ENV === 'production') {
-  // Error logs
+  const fs = await import('fs'); // using dynamic import if you're in ESM
+  const logDir = path.join(__dirname, '../../logs');
+  if (!fs.existsSync(logDir)) {
+    fs.mkdirSync(logDir, { recursive: true });
+  }
+
   transports.push(
     new winston.transports.File({
-      filename: path.join(__dirname, '../../logs/error.log'),
+      filename: path.join(logDir, 'error.log'),
       level: 'error',
-      maxsize: 5242880, // 5MB
+      maxsize: 5242880,
       maxFiles: 5,
     })
   );
-  
-  // Combined logs
+
   transports.push(
     new winston.transports.File({
-      filename: path.join(__dirname, '../../logs/combined.log'),
-      maxsize: 5242880, // 5MB
+      filename: path.join(logDir, 'combined.log'),
+      maxsize: 5242880,
       maxFiles: 5,
     })
   );
 }
+
 
 export const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
